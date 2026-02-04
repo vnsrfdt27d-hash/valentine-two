@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Be My Valentine</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #ffe6f0, #ffb3c6, #ff6f91);
+      color: #5b1236;
+    }
+
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .heart, .emoji {
+      position: absolute;
+      font-size: 18px;
+      opacity: 0.6;
+      filter: blur(0.3px);
+      animation: floatUp linear infinite;
+    }
+
+    .emoji {
+      opacity: 0.35;
+      filter: blur(1.5px);
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+      }
+      20% { opacity: 0.5; }
+      80% { opacity: 0.5; }
+      to {
+        transform: translateY(-20vh) translateX(40px);
+        opacity: 0;
+      }
+    }
+
+    .card {
+      position: relative;
+      text-align: center;
+      padding: 32px 28px 40px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+      max-width: 380px;
+      width: 90%;
+      border: 3px solid #ff6f91;
+    }
+
+    .card::before {
+      content: "💌";
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 32px;
+      background: #ffe6f0;
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ff6f91;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      margin-bottom: 22px;
+      color: #a0335b;
+    }
+
+    .buttons {
+      position: relative;
+      margin-top: 10px;
+      height: 120px;
+    }
+
+    button {
+      position: absolute;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff6f91, #ff9a9e);
+      color: #fff;
+      left: 50%;
+      top: 20px;
+      transform: translateX(-50%);
+      box-shadow: 0 8px 18px rgba(255, 111, 145, 0.4);
+    }
+
+    #yesBtn:hover {
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: 0 10px 22px rgba(255, 111, 145, 0.55);
+    }
+
+    /* fixed No button: no right/bottom, just a normal small button */
+    #noBtn {
+      background: #ffffff;
+      color: #ff6f91;
+      border: 2px solid #ff6f91;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+      left: 60%;
+      top: 60px;
+    }
+
+    #noBtn:active {
+      transform: scale(0.95);
+    }
+
+    .hint {
+      margin-top: 70px;
+      font-size: 12px;
+      color: #b14b71;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 20px;
+      }
+      .buttons {
+        height: 140px;
+      }
+      button {
+        font-size: 14px;
+        padding: 9px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-hearts" id="floatLayer"></div>
+
+  <div class="card">
+    <h1>[name], will you be my Valentine? 💖</h1>
+    <p class="subtitle">Choose wisely… one of these buttons is a little shy. 😉</p>
+
+    <div class="buttons" id="btnArea">
+      <button id="yesBtn">Yes 💗</button>
+      <button id="noBtn">No 🙈</button>
+    </div>
+
+    <p class="hint">“No” seems to be a bit shy.</p>
+  </div>
+
+  <script>
+    const floatLayer = document.getElementById("floatLayer");
+    const hearts = ["❤️", "💕", "💓", "💗", "💞", "💘"];
+    const emojis = ["🧸", "🌹", "🍫"];
+
+    function createFloatingSymbol(symbol, extraClass) {
+      const el = document.createElement("div");
+      el.textContent = symbol;
+      el.className = extraClass;
+      const size = 16 + Math.random() * 20;
+      el.style.fontSize = size + "px";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDuration = 8 + Math.random() * 8 + "s";
+      el.style.animationDelay = Math.random() * 5 + "s";
+      floatLayer.appendChild(el);
+
+      setTimeout(() => {
+        floatLayer.removeChild(el);
+      }, 16000);
+    }
+
+    function spawnBackground() {
+      const heartSymbol = hearts[Math.floor(Math.random() * hearts.length)];
+      createFloatingSymbol(heartSymbol, "heart");
+
+      if (Math.random() < 0.4) {
+        const emojiSymbol = emojis[Math.floor(Math.random() * emojis.length)];
+        createFloatingSymbol(emojiSymbol, "emoji");
+      }
+    }
+
+    for (let i = 0; i < 25; i++) {
+      setTimeout(spawnBackground, i * 400);
+    }
+    setInterval(spawnBackground, 900);
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const btnArea = document.getElementById("btnArea");
+
+    function moveNoButton() {
+      const areaRect = btnArea.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const padding = 10;
+      const maxX = areaRect.width - btnRect.width - padding;
+      const maxY = areaRect.height - btnRect.height - padding;
+
+      const randomX = padding + Math.random() * maxX;
+      const randomY = padding + Math.random() * maxY;
+
+      /* ensure only left/top are used so it doesn't stretch */
+      noBtn.style.right = "auto";
+      noBtn.style.bottom = "auto";
+      noBtn.style.left = randomX + "px";
+      noBtn.style.top = randomY + "px";
+    }
+
+    noBtn.addEventListener("mouseover", moveNoButton);
+
+    ["mouseenter", "mousemove"].forEach(evt => {
+      btnArea.addEventListener(evt, (e) => {
+        const rect = noBtn.getBoundingClientRect();
+        const dx = e.clientX - (rect.left + rect.width / 2);
+        const dy = e.clientY - (rect.top + rect.height / 2);
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < 80) {
+          moveNoButton();
+        }
+      });
+    });
+
+    ["touchstart", "touchmove"].forEach(evt => {
+      noBtn.addEventListener(evt, (e) => {
+        e.preventDefault();
+        moveNoButton();
+      }, { passive: false });
+    });
+
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      window.location.href = "valentine.html";
+    });
+  </script>
+</body>
+</html>
